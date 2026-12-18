@@ -13,3 +13,5 @@ class HomePage:
         self.page.get_by_text(
             category_name, exact=True
         ).click()
+    def go_to_homepage(self):
+        self.page.goto("https://www.demoblaze.com/")
