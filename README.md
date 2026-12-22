@@ -1,0 +1,200 @@
+# Demoblaze Product Store – Test Automation
+
+## Project Overview
+
+This project automates the testing of the [Demoblaze Product Store](https://www.demoblaze.com/) using Python, Playwright, and Pytest.
+
+The main objective is to validate the functionality of the online product store, including product navigation, cart operations, checkout functionality, user authentication, and product filtering.
+
+The project follows the **Page Object Model (POM)** design pattern to improve code organization, reusability, and maintainability.
+
+## Technologies Used
+
+- **Python 3.12.4** – Programming language
+- **Playwright** – Browser automation
+- **Pytest** – Test framework
+- **Pytest-HTML** – HTML test reporting
+- **CSV** – Data-driven testing
+- **Git** – Version control
+
+## Project Structure
+
+```text
+Automate_ProductStore/
+│
+├── pages/
+│   ├── home_page.py
+│   ├── product_page.py
+│   ├── cart_page.py
+│   └── checkout_page.py
+│
+├── tests/
+│   ├── test_auth.py
+│   ├── test_cart.py
+│   ├── test_navigation.py
+│   ├── test_checkout.py
+│   ├── test_homepage.py
+│   └── test_products_data.py
+│
+├── data/
+│   └── products.csv
+│
+├── conftest.py
+├── pytest.ini
+├── requirements.txt
+├── .gitignore
+├── README.md
+└── report.html
+```
+
+## Test Coverage
+
+### Part A – Functional Testing
+
+The functional test cases cover:
+
+- User signup and login validation.
+- Homepage slideshow navigation.
+- Browser back navigation.
+- Adding products to the cart.
+- Verifying cart totals.
+- Deleting products from the cart.
+- Checkout form mandatory-field validation.
+- Purchase confirmation details.
+- Placing an order with an empty cart.
+
+### Part B – Data-Driven Testing
+
+Product details are maintained in `data/products.csv`.
+
+The tests use Pytest parametrization to validate all 15 products.
+
+The following details are verified:
+
+- Product name.
+- Product price.
+- Product category.
+
+Category filtering is also tested for:
+
+| Category | Expected Products |
+|---|---:|
+| Phones | 7 |
+| Laptops | 6 |
+| Monitors | 2 |
+
+Expected category counts are calculated dynamically from the CSV file.
+
+### Part C – Test Reporting
+
+Pytest-HTML is used to generate an HTML test report.
+
+The report includes test execution results and failure details, with screenshots captured for failed tests.
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/niya-benny/product-store-tests
+cd Automate_ProductStore
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the virtual environment
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Install Playwright browsers
+
+```bash
+playwright install chromium
+```
+
+## Running the Tests
+
+Run the complete test suite:
+
+```bash
+pytest -v
+```
+
+Run a specific test file:
+
+```bash
+pytest tests/test_cart.py -v
+```
+
+Run data-driven product tests:
+
+```bash
+pytest tests/test_products_data.py -v
+```
+
+Run category-filter tests:
+
+```bash
+pytest tests/test_products_data.py -k category -v
+```
+
+## Generating the HTML Report
+
+Execute the following command:
+
+```bash
+pytest --html=report.html --self-contained-html --screenshot=only-on-failure
+```
+
+Open `report.html` in a browser to view the test execution report.
+
+## Test Execution Results
+
+Latest full test execution:
+
+- Total test cases: 33
+- Passed: 26
+- Failed: 7
+- Execution time: 239.76 seconds
+
+The seven failures correspond to application defects identified during functional testing.
+
+## Defects Identified
+
+The following issues were observed during testing:
+
+1. Browser Back navigation requires an additional click.
+2. Checkout succeeds when the Country field is empty.
+3. Checkout succeeds when the City field is empty.
+4. Checkout succeeds when the Month field is empty.
+5. Checkout succeeds when the Year field is empty.
+6. Purchase confirmation displays an incorrect date.
+7. An order can be placed with an empty cart.
+
+These failures were retained intentionally to document the defects observed in the application.
+
+## Important Notes
+
+- The project uses the Page Object Model (POM) design pattern.
+- Data-driven testing is implemented using CSV files and Pytest parametrization.
+- Playwright auto-waiting and Pytest `expect()` assertions are used instead of `time.sleep()`.
+- Only test card numbers are used during checkout testing.
+- The project targets a public demo website. Test execution should be limited to reasonable intervals.
+
+## Author
+
+Developed as part of a test automation assignment using Python, Playwright, and Pytest.
