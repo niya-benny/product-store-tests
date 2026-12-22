@@ -10,9 +10,20 @@ class HomePage:
         ).click()
 
     def select_category(self, category_name):
+
         self.page.get_by_text(
-            category_name, exact=True
-        ).click()
+        category_name, exact=True
+    ).click()
+
+    # Wait for the category products to load
+        self.page.wait_for_function("""
+        () => {
+            const products = document.querySelectorAll(
+                '#tbodyid .col-lg-4'
+            );
+            return products.length > 0;
+        }
+    """)
     def go_to_homepage(self):
         self.page.goto("https://www.demoblaze.com/")
     

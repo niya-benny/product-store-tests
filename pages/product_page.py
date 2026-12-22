@@ -10,3 +10,12 @@ class ProductPage:
         self.page.get_by_role(
             "link", name="Add to cart"
         ).click()
+    def get_product_name(self):
+        return self.page.locator("h2.name").inner_text()
+
+    def get_product_price(self):
+        price_text = self.page.locator(
+        "h3.price-container"
+    ).inner_text()
+
+        return int(price_text.replace("$", "").split()[0])
