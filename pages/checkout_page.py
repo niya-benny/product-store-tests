@@ -38,3 +38,35 @@ class CheckoutPage:
         self.page.get_by_role(
             "button", name="Purchase", exact=True
         ).click()
+    def fill_name(self, name):
+        self.page.locator("#name").fill(name)
+    
+    def is_purchase_confirmation_visible(self):
+        confirmation = self.page.get_by_text(
+        "Thank you for your purchase!",
+        exact=True
+    )
+
+        try:
+            confirmation.wait_for(
+            state="visible",
+            timeout=5000
+        )
+            return True
+        except:
+            return False
+
+    def get_purchase_confirmation_details(self):
+
+        confirmation = self.page.locator(".sweet-alert")
+
+        expect(confirmation).to_be_visible(timeout=10000)
+
+        return confirmation.inner_text()
+
+
+    def close_purchase_confirmation(self):
+
+        self.page.get_by_role(
+        "button", name="OK", exact=True
+    ).click()
