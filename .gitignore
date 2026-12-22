@@ -26,3 +26,7 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+
+# Temporary files
+*.log
