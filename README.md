@@ -250,6 +250,45 @@ The workflow reported a failure because the test suite detected the previously i
 - Provides an HTML report for reviewing test results.
 - Makes test execution consistent through a GitHub-hosted environment.
 
+
+
+## Part E – Performance Testing
+
+Implemented a basic performance testing script using Playwright to measure product-page loading time across 20 iterations.
+
+### Implementation
+
+- Used Playwright with Python to navigate to the product page.
+- Used `time.perf_counter()` to measure elapsed time.
+- Repeated the measurement 20 times.
+- Saved the measurements in a CSV file.
+- Used pandas to calculate performance statistics.
+- Used Matplotlib to generate a load-time distribution histogram.
+
+### Performance Results
+
+| Metric | Result |
+|---|---:|
+| Number of iterations | 20 |
+| Average load time | 1115.69 ms |
+| Median load time | 961.01 ms |
+| 95th percentile | 1961.66 ms |
+| Minimum load time | 447.56 ms |
+| Maximum load time | 2210.40 ms |
+
+### Generated Files
+
+- `tests/test_performance.py` – Performance measurement test.
+- `analyze_performance.py` – Performance analysis script.
+- `data/performance_results.csv` – Raw measurements.
+- `data/performance_distribution.png` – Load-time distribution graph.
+
+### Observation
+
+The median product-page transition time was approximately 961 ms. Some iterations recorded considerably higher times, indicating variability in observed loading performance.
+
+These results represent browser-observed timings under the test conditions and are not a dedicated server-side performance benchmark.
+
 ## Author
 
 Developed as part of a test automation assignment using Python, Playwright, and Pytest.
