@@ -195,6 +195,61 @@ These failures were retained intentionally to document the defects observed in t
 - Only test card numbers are used during checkout testing.
 - The project targets a public demo website. Test execution should be limited to reasonable intervals.
 
+
+
+## Part D – Continuous Integration (GitHub Actions)
+
+Implemented Continuous Integration (CI) using GitHub Actions to automatically execute the Playwright test suite whenever code is pushed to the `main` branch or a pull request is created targeting `main`.
+
+### Workflow Configuration
+
+The workflow is defined in:
+
+`.github/workflows/tests.yml`
+
+### CI Pipeline Steps
+
+1. **Checkout Repository:** Retrieves the latest project code from GitHub.
+2. **Set Up Python:** Configures Python 3.12.
+3. **Install Dependencies:** Installs the required Python packages from `requirements.txt`.
+4. **Install Playwright:** Installs Chromium and its required dependencies.
+5. **Execute Tests:** Runs the pytest suite using Chromium.
+6. **Generate HTML Report:** Creates a self-contained HTML test report.
+7. **Upload Artifact:** Uploads the HTML report to GitHub Actions for download.
+
+### Workflow Triggers
+
+- Push to the `main` branch.
+- Pull requests targeting the `main` branch.
+
+### Test Report
+
+The generated HTML report is uploaded as a GitHub Actions artifact named:
+
+`playwright-html-report`
+
+To access the report:
+
+1. Open the GitHub repository.
+2. Navigate to the **Actions** tab.
+3. Select the latest workflow run.
+4. Find the **Artifacts** section.
+5. Download `playwright-html-report`.
+6. Extract the downloaded ZIP file and open `report.html`.
+
+### Execution Result
+
+The first GitHub Actions workflow execution completed and successfully uploaded the HTML report.
+
+The workflow reported a failure because the test suite detected the previously identified application defects. These failures are intentionally retained to document the defects rather than modifying the assertions to make the suite pass.
+
+### Benefits of CI
+
+- Automatically executes tests after code changes.
+- Helps identify regressions early.
+- Provides an HTML report for reviewing test results.
+- Makes test execution consistent through a GitHub-hosted environment.
+
 ## Author
 
 Developed as part of a test automation assignment using Python, Playwright, and Pytest.
