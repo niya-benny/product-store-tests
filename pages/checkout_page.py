@@ -8,22 +8,40 @@ class CheckoutPage:
         self.page = page
 
     
+    # def open_place_order(self):
+    #     self.page.get_by_role(
+    #     "button", name="Place Order"
+    #     ).click()
+
+    #     modal = self.page.locator("#orderModal")
+
+    #     expect(modal).to_be_visible()
+
+    # # Wait for modal animations to finish
+    #     modal.evaluate("""
+    #     element => Promise.all(
+    #         element.getAnimations({subtree: true})
+    #             .map(animation => animation.finished)
+    #     )
+    #     """)
+
+    # 
+    
     def open_place_order(self):
         self.page.get_by_role(
         "button", name="Place Order"
-        ).click()
+    ).click()
 
         modal = self.page.locator("#orderModal")
 
-        expect(modal).to_be_visible()
+        expect(modal).to_be_visible(timeout=10000)
 
-    # Wait for modal animations to finish
         modal.evaluate("""
         element => Promise.all(
             element.getAnimations({subtree: true})
                 .map(animation => animation.finished)
         )
-        """)
+    """)
 
 
     def fill_checkout_details(self, country, city, card, month, year):

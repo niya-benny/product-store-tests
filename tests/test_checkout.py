@@ -45,6 +45,33 @@ def test_missing_name_field(open_homepage):
     )
 
     # Step 6: Capture and handle the alert
+    # dialog_messages = []
+
+    # def handle_dialog(dialog):
+    #     dialog_messages.append(dialog.message)
+    #     dialog.accept()
+
+    # # page.once("dialog", handle_dialog)
+
+    # # checkout.click_purchase()
+
+    # with page.expect_event("dialog", timeout=10000) as dialog_info:
+    #     checkout.click_purchase()
+
+    # dialog = dialog_info.value
+
+    # print("Alert Message:", dialog.message)
+
+    # assert dialog.message == "Please fill out Name and Creditcard."
+
+    # dialog.accept()
+
+    # # Step 7: Verify validation message
+    # assert dialog_messages == [
+    #     "Please fill out Name and Creditcard."
+    # ]
+
+        # Step 6: Capture and handle the alert
     dialog_messages = []
 
     def handle_dialog(dialog):
@@ -55,9 +82,9 @@ def test_missing_name_field(open_homepage):
 
     checkout.click_purchase()
 
-    # Step 7: Verify validation message
+# Step 7: Verify validation message
     assert dialog_messages == [
-        "Please fill out Name and Creditcard."
+    "Please fill out Name and Creditcard."
     ]
 
 def test_missing_credit_card_field(open_homepage):
