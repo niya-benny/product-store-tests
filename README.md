@@ -63,6 +63,50 @@ The functional test cases cover:
 - Purchase confirmation details.
 - Placing an order with an empty cart.
 
+
+## Playwright Codegen
+
+Used Playwright Codegen to record an initial test script for the Demoblaze website.
+
+### Recording
+
+Started the Codegen tool using:
+
+```bash
+playwright codegen --target python https://www.demoblaze.com/
+```
+
+Performed a sample shopping and checkout workflow:
+- Opened the Demoblaze website.
+- Selected Samsung Galaxy S6.
+- Added the product to the cart.
+- Opened the cart.
+- Proceeded to checkout.
+- Filled in the checkout details.
+- Completed the purchase.
+
+### Code Cleanup and Refactoring
+
+The automatically generated script was used only as a first draft. It was manually reviewed and refactored into the existing Page Object Model (POM) structure.
+
+- Reused existing page classes: `HomePage`, `ProductPage`, `CartPage`, and `CheckoutPage`.
+- Replaced unnecessary browser setup code with the existing pytest fixture.
+- Removed redundant interactions and repeated locator statements.
+- Used readable Playwright locators and reusable page methods.
+- Added an assertion to verify the purchase confirmation.
+
+### Final Implementation
+
+The cleaned-up test is available in:
+
+`tests/test_codegen_flow.py`
+
+### Test Result
+
+The cleaned-up Codegen-based test was executed successfully.
+
+**Result:** 1 passed (Chromium).
+
 ### Part B – Data-Driven Testing
 
 Product details are maintained in `data/products.csv`.
