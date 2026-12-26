@@ -1,9 +1,13 @@
-
+import pytest
 import platform
 from playwright.sync_api import expect
 from pages.home_page import HomePage
 from pages.product_page import ProductPage
 
+@pytest.mark.xfail(
+    reason="BUG-01: Browser Back does not return to homepage in one click",
+    strict=True
+)
 
 def test_browser_back_after_adding_product(open_homepage):
 

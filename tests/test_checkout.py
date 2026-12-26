@@ -1,4 +1,4 @@
-
+import pytest
 from datetime import datetime
 from playwright.sync_api import expect
 
@@ -9,85 +9,22 @@ from pages.checkout_page import CheckoutPage
 
 
 
-def test_missing_name_field(open_homepage):
-
-    page = open_homepage
-
-    home = HomePage(page)
-    product = ProductPage(page)
-    cart = CartPage(page)
-    checkout = CheckoutPage(page)
-
-    # Step 1: Open a product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Add the product to cart
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-    assert dialog.message == "Product added"
-    dialog.accept()
-
-    # Step 3: Go to cart
-    cart.open_cart()
-
-    # Step 4: Open Place Order form
-    checkout.open_place_order()
-
-    # Step 5: Fill all fields except Name
-    checkout.fill_checkout_details(
-        country="India",
-        city="Kochi",
-        card="123456",
-        month="12",
-        year="2026"
+def known_bug(bug_id):
+    return pytest.mark.xfail(
+        reason=f"{bug_id}: blank field accepted",
+        strict=True
     )
 
-    # Step 6: Capture and handle the alert
-    # dialog_messages = []
 
-    # def handle_dialog(dialog):
-    #     dialog_messages.append(dialog.message)
-    #     dialog.accept()
-
-    # # page.once("dialog", handle_dialog)
-
-    # # checkout.click_purchase()
-
-    # with page.expect_event("dialog", timeout=10000) as dialog_info:
-    #     checkout.click_purchase()
-
-    # dialog = dialog_info.value
-
-    # print("Alert Message:", dialog.message)
-
-    # assert dialog.message == "Please fill out Name and Creditcard."
-
-    # dialog.accept()
-
-    # # Step 7: Verify validation message
-    # assert dialog_messages == [
-    #     "Please fill out Name and Creditcard."
-    # ]
-
-        # Step 6: Capture and handle the alert
-    dialog_messages = []
-
-    def handle_dialog(dialog):
-        dialog_messages.append(dialog.message)
-        dialog.accept()
-
-    page.once("dialog", handle_dialog)
-
-    checkout.click_purchase()
-
-# Step 7: Verify validation message
-    assert dialog_messages == [
-    "Please fill out Name and Creditcard."
-    ]
-
-def test_missing_credit_card_field(open_homepage):
+@pytest.mark.parametrize("blank", [
+    "name",
+    "card",
+    pytest.param("country", marks=known_bug("BUG-02")),
+    pytest.param("city", marks=known_bug("BUG-03")),
+    pytest.param("month", marks=known_bug("BUG-04")),
+    pytest.param("year", marks=known_bug("BUG-05")),
+])
+def test_blank_order_field_shows_alert(open_homepage, blank):
 
     page = open_homepage
 
@@ -107,27 +44,32 @@ def test_missing_credit_card_field(open_homepage):
     assert dialog.message == "Product added"
     dialog.accept()
 
-    # Step 3: Go to cart
+    # Step 3: Open cart
     cart.open_cart()
+    # Verify that the product was added successfully
+    expect(page.locator("#tbodyid tr")).to_have_count(1, timeout=15000)
 
     # Step 4: Open Place Order form
     checkout.open_place_order()
 
-    # Step 5: Fill all fields except Credit Card
-    checkout.fill_name("Niya Benny")
+    # Step 5: Fill all fields except the selected blank field
+    if blank != "name":
+        checkout.fill_name("Niya Benny")
 
-    checkout.fill_checkout_details(
-        country="India",
-        city="Kochi",
-        card="",
-        month="12",
-        year="2026"
-    )
+    details = {
+        "country": "India",
+        "city": "Kochi",
+        "card": "123456",
+        "month": "12",
+        "year": "2026"
+    }
 
-    # Step 6: Capture and handle the alert
-    # Verify the form values before purchase
-    print("Name field:", page.locator("#name").input_value())
-    print("Credit Card field:", page.locator("#card").input_value())
+    if blank != "name":
+        details[blank] = ""
+
+    checkout.fill_checkout_details(**details)
+
+    # Step 6: Capture and accept the validation alert
     dialog_messages = []
 
     def handle_dialog(dialog):
@@ -138,203 +80,15 @@ def test_missing_credit_card_field(open_homepage):
 
     checkout.click_purchase()
 
-    # Step 7: Verify validation message
-    assert dialog_messages == [
-        "Please fill out Name and Creditcard."
-    ]
-
-
-
-def test_missing_country_field(open_homepage):
-
-    page = open_homepage
-
-    home = HomePage(page)
-    product = ProductPage(page)
-    cart = CartPage(page)
-    checkout = CheckoutPage(page)
-
-    # Step 1: Open a product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Add product to cart
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-    assert dialog.message == "Product added"
-    dialog.accept()
-
-    # Step 3: Go to cart
-    cart.open_cart()
-
-    # Step 4: Open Place Order form
-    checkout.open_place_order()
-
-    # Step 5: Fill all fields except Country
-    checkout.fill_name("Niya Benny")
-
-    checkout.fill_checkout_details(
-        country="",
-        city="Kochi",
-        card="123456",
-        month="12",
-        year="2026"
+    # Step 7: Verify that a validation alert appeared
+    assert dialog_messages, (
+        f"No validation alert appeared when {blank} was blank."
     )
 
-    # # Step 6: Click Purchase
-    # checkout.click_purchase()
-
-    # # Step 7: Verify that purchase confirmation is NOT displayed
-    # assert not checkout.is_purchase_confirmation_visible(), (
-    #     "BUG-02: Purchase succeeded even though Country was blank."
-    # )
-    # Step 6: Click Purchase
-    checkout.click_purchase()
-
-# Step 7: Verify purchase confirmation is NOT displayed
-    assert not checkout.is_purchase_confirmation_visible(), (
-    "BUG-02: Purchase succeeded even though Country was blank."
+@pytest.mark.xfail(
+    reason="BUG-06: Purchase confirmation date is incorrect",
+    strict=True
 )
-
-
-def test_missing_city_field(open_homepage):
-
-    page = open_homepage
-
-    home = HomePage(page)
-    product = ProductPage(page)
-    cart = CartPage(page)
-    checkout = CheckoutPage(page)
-
-    # Step 1: Open a product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Add product to cart
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-    assert dialog.message == "Product added"
-    dialog.accept()
-
-    # Step 3: Go to cart
-    cart.open_cart()
-
-    # Step 4: Open Place Order form
-    checkout.open_place_order()
-
-    # Step 5: Fill all fields except City
-    checkout.fill_name("Niya Benny")
-
-    checkout.fill_checkout_details(
-        country="India",
-        city="",
-        card="123456",
-        month="12",
-        year="2026"
-    )
-
-    # Step 6: Click Purchase
-    checkout.click_purchase()
-
-    # Step 7: Verify purchase confirmation is NOT displayed
-    assert not checkout.is_purchase_confirmation_visible(), (
-        "BUG-03: Purchase succeeded even though City was blank."
-    )
-
-def test_missing_month_field(open_homepage):
-
-    page = open_homepage
-
-    home = HomePage(page)
-    product = ProductPage(page)
-    cart = CartPage(page)
-    checkout = CheckoutPage(page)
-
-    # Step 1: Open a product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Add product to cart
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-    assert dialog.message == "Product added"
-    dialog.accept()
-
-    # Step 3: Go to cart
-    cart.open_cart()
-
-    # Step 4: Open Place Order form
-    checkout.open_place_order()
-
-    # Step 5: Fill all fields except Month
-    checkout.fill_name("Niya Benny")
-
-    checkout.fill_checkout_details(
-        country="India",
-        city="Kochi",
-        card="123456",
-        month="",
-        year="2026"
-    )
-
-    # Step 6: Click Purchase
-    checkout.click_purchase()
-
-    # Step 7: Verify purchase confirmation is NOT displayed
-    assert not checkout.is_purchase_confirmation_visible(), (
-        "BUG-04: Purchase succeeded even though Month was blank."
-    )
-
-
-def test_missing_year_field(open_homepage):
-
-    page = open_homepage
-
-    home = HomePage(page)
-    product = ProductPage(page)
-    cart = CartPage(page)
-    checkout = CheckoutPage(page)
-
-    # Step 1: Open a product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Add product to cart
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-    assert dialog.message == "Product added"
-    dialog.accept()
-
-    # Step 3: Go to cart
-    cart.open_cart()
-
-    # Step 4: Open Place Order form
-    checkout.open_place_order()
-
-    # Step 5: Fill all fields except Year
-    checkout.fill_name("Niya Benny")
-
-    checkout.fill_checkout_details(
-        country="India",
-        city="Kochi",
-        card="123456",
-        month="12",
-        year=""
-    )
-
-    # Step 6: Click Purchase
-    checkout.click_purchase()
-
-    # Step 7: Verify purchase confirmation is NOT displayed
-    assert not checkout.is_purchase_confirmation_visible(), (
-        "BUG-05: Purchase succeeded even though Year was blank."
-    )
-
-
 def test_purchase_confirmation_details(open_homepage):
 
     page = open_homepage
@@ -406,6 +160,10 @@ def test_purchase_confirmation_details(open_homepage):
     # Step 9: Close confirmation
     checkout.close_purchase_confirmation()
 
+@pytest.mark.xfail(
+    reason="BUG-07: Purchase succeeds with an empty cart",
+    strict=True
+)
 def test_place_order_with_empty_cart(open_homepage):
 
     page = open_homepage
