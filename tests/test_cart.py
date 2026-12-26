@@ -74,6 +74,8 @@ def test_verify_cart_total(open_homepage):
     # Open the cart
     cart.open_cart()
 
+    expect(page.locator("#tbodyid tr")).to_have_count(3, timeout=15000)
+    expect(page.locator("#totalp")).to_have_text("1830", timeout=15000)
     # Retrieve individual product prices
     prices = cart.get_product_prices()
     # print("Product prices:", prices)

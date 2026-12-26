@@ -145,7 +145,8 @@ def test_purchase_confirmation_details(open_homepage):
     assert f"Amount: {cart_total} USD" in confirmation
 
 # Verify purchase date
-    expected_date = datetime.now().strftime("%d/%m/%Y")
+    today = datetime.now()
+    expected_date = f"{today.day}/{today.month}/{today.year}"
 
     assert f"Date: {expected_date}" in confirmation, (
     f"BUG-06: Incorrect purchase date. "
