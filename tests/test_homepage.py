@@ -19,6 +19,19 @@ def test_homepage_slideshow_navigation(open_homepage):
 
     slides = page.locator(".carousel-item")
 
+    # Verify that every slide image loads successfully
+    for index in range(slide_count):
+
+        image = slides.nth(index).locator("img")
+
+        expect(image).to_be_visible(timeout=10000)
+
+        image_loaded = image.evaluate(
+        "(img) => img.complete && img.naturalWidth > 0"
+    )
+
+        assert image_loaded, f"Image in slide {index + 1} failed to load"
+
     # Step 3: Click Next until the last slide is reached
     for index in range(1, slide_count):
 
