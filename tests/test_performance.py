@@ -2,11 +2,11 @@
 import csv
 import time
 from pathlib import Path
-
+import pytest
 from playwright.sync_api import expect
 from pages.home_page import HomePage
 
-
+@pytest.mark.performance
 def test_measure_product_page_load_time(open_homepage, base_url):
 
     page = open_homepage

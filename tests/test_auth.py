@@ -1,60 +1,60 @@
+
 import time
+from playwright.sync_api import expect
+from pages.auth_page import AuthPage
+
 
 def test_signup_with_new_username(open_homepage):
 
     page = open_homepage
+    auth = AuthPage(page)
 
-    # Generate a unique username
-    username = f"testuser{int(time.time())}"
+    username = f"testuser{time.time_ns()}"
     password = "test@123"
 
-    # Click Sign up
-    page.get_by_role(
-        "link", name="Sign up", exact=True
-    ).click()
+    # Sign up
+    auth.open_signup()
+    signup_dialog = auth.signup(username, password)
 
-    # Enter signup details
-    page.locator("#sign-username").fill(username)
-    page.locator("#sign-password").fill(password)
+    print("Signup Alert:", signup_dialog.message)
 
-    # Capture signup alert
-    with page.expect_event("dialog") as dialog_info:
-        page.locator("#signInModal").get_by_role(
-            "button", name="Sign up", exact=True
-        ).click()
+    assert signup_dialog.message == "Sign up successful."
+    signup_dialog.accept()
 
-    dialog = dialog_info.value
+    # Log in using the newly created account
+    auth.open_login()
+    auth.login(username, password)
 
-    print("Signup Alert:", dialog.message)
+    # Verify successful login
+    expect(page.locator("#nameofuser")).to_have_text(
+        f"Welcome {username}",
+        timeout=15000
+    )
 
-    assert dialog.message == "Sign up successful."
-
-    dialog.accept()
 
 def test_login_with_incorrect_password(open_homepage):
 
     page = open_homepage
+    auth = AuthPage(page)
 
-    # Click on Log in
-    page.get_by_role(
-        "link", name="Log in", exact=True
-    ).click()
+    username = f"wrongpasstest{time.time_ns()}"
+    password = "test@123"
 
-    # Enter username and incorrect password
-    page.locator("#loginusername").fill("sreyabenny")
-    page.locator("#loginpassword").fill("wrong@123")
+    # Create a new account
+    auth.open_signup()
+    signup_dialog = auth.signup(username, password)
 
-    # Capture the browser alert
-    with page.expect_event("dialog") as dialog_info:
-        page.locator("#logInModal").get_by_role(
-            "button", name="Log in", exact=True
-        ).click()
+    assert signup_dialog.message == "Sign up successful."
+    signup_dialog.accept()
 
-    dialog = dialog_info.value
+    # Attempt login with incorrect password
+    auth.open_login()
+    with page.expect_event("dialog") as login_info:
+        auth.login(username, "wrong@123")
 
-    print("Alert Message:", dialog.message)
+    login_dialog = login_info.value
 
-    # Verify the wrong-password alert
-    assert "Wrong" in dialog.message
+    print("Login Alert:", login_dialog.message)
 
-    dialog.accept()
+    assert login_dialog.message == "Wrong password."
+    login_dialog.accept()

@@ -138,13 +138,13 @@ def test_purchase_confirmation_details(open_homepage):
     print("\nPurchase Confirmation Details:")
     print(confirmation)
 
-        # Verify purchase confirmation details
+    # Verify purchase confirmation details
     assert "Thank you for your purchase!" in confirmation
     assert "Niya Benny" in confirmation
     assert "123456" in confirmation
     assert f"Amount: {cart_total} USD" in confirmation
 
-# Verify purchase date
+    # Verify purchase date
     today = datetime.now()
     expected_date = f"{today.day}/{today.month}/{today.year}"
 
@@ -152,11 +152,6 @@ def test_purchase_confirmation_details(open_homepage):
     f"BUG-06: Incorrect purchase date. "
     f"Expected: {expected_date}"
 )
-
-    # Step 8: Verify confirmation details
-    assert "Thank you for your purchase!" in confirmation
-    assert "Niya Benny" in confirmation
-    assert "123456" in confirmation
 
     # Step 9: Close confirmation
     checkout.close_purchase_confirmation()

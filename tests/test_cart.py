@@ -6,27 +6,15 @@ from pages.product_page import ProductPage
 from pages.cart_page import CartPage
 
 
-def test_add_product_to_empty_cart(open_homepage):
+def test_add_product_to_empty_cart(open_homepage, add_product_to_cart):
 
     page = open_homepage
 
     # Create Page Object instances
-    home = HomePage(page)
-    product = ProductPage(page)
+    
     cart = CartPage(page)
 
-    # Step 1: Open the required product
-    home.open_product("Samsung galaxy s6")
-
-    # Step 2: Wait for and handle the browser alert
-    with page.expect_event("dialog") as dialog_info:
-        product.add_to_cart()
-
-    dialog = dialog_info.value
-
-    assert dialog.message == "Product added"
-
-    dialog.accept()
+    add_product_to_cart("Samsung galaxy s6")
 
     # Step 3: Open the cart
     cart.open_cart()
@@ -37,63 +25,45 @@ def test_add_product_to_empty_cart(open_homepage):
     ).to_contain_text("Samsung galaxy s6")
 
 
-def test_verify_cart_total(open_homepage):
+def test_verify_cart_total(open_homepage, add_product_to_cart):
 
     page = open_homepage
 
-    # Create Page Object instances
-    home = HomePage(page)
-    product = ProductPage(page)
     cart = CartPage(page)
 
-    # Products to be added
+    # Step 1: Add three products to the cart
     products = [
         "Samsung galaxy s6",
         "Nokia lumia 1520",
         "Nexus 6"
     ]
 
-    # Add each product to the cart
     for product_name in products:
+        add_product_to_cart(product_name)
 
-        # Open the product
-        home.open_product(product_name)
-
-        # Wait for the Add to Cart alert
-        with page.expect_event("dialog") as dialog_info:
-            product.add_to_cart()
-
-        # Accept the alert
-        dialog = dialog_info.value
-        assert dialog.message == "Product added"
-        dialog.accept()
-
-        # Return to homepage for the next product
-        home.go_to_homepage()
-
-    # Open the cart
+    # Step 2: Open the cart
     cart.open_cart()
 
+    # Step 3: Verify that all three products are present
     expect(page.locator("#tbodyid tr")).to_have_count(3, timeout=15000)
-    expect(page.locator("#totalp")).to_have_text("1830", timeout=15000)
-    # Retrieve individual product prices
-    prices = cart.get_product_prices()
-    # print("Product prices:", prices)
 
-    # Convert prices from strings to integers
+    # Step 4: Verify the expected total
+    expect(page.locator("#totalp")).to_have_text("1830", timeout=15000)
+
+    # Step 5: Retrieve individual product prices
+    prices = cart.get_product_prices()
+
     actual_prices = [int(price) for price in prices]
 
-    # Calculate expected total
+    # Step 6: Calculate expected total
     expected_total = sum(actual_prices)
-    # print("Expected total:", expected_total)
 
-    # Retrieve the total displayed on the website
+    # Step 7: Retrieve the displayed total
     displayed_total = int(cart.get_total_price())
 
-    # Verify the cart total
+    # Step 8: Compare totals
     assert displayed_total == expected_total
-
-
+    
 def test_delete_product_from_cart(open_homepage):
 
     page = open_homepage
