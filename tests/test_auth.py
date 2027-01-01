@@ -58,3 +58,31 @@ def test_login_with_incorrect_password(open_homepage):
 
     assert login_dialog.message == "Wrong password."
     login_dialog.accept()
+
+
+def test_signup_with_existing_username(open_homepage):
+
+    page = open_homepage
+    auth = AuthPage(page)
+
+    # Create a unique username
+    username = f"existinguser{time.time_ns()}"
+    password = "test@123"
+
+    # First, register the username
+    auth.open_signup()
+    signup_dialog = auth.signup(username, password)
+
+    assert signup_dialog.message == "Sign up successful."
+    signup_dialog.accept()
+
+    # Try registering with the same username again
+    auth.open_signup()
+
+    duplicate_dialog = auth.signup(username, password)
+
+    print("Duplicate Signup Alert:", duplicate_dialog.message)
+
+    assert duplicate_dialog.message == "This user already exist."
+    duplicate_dialog.accept()
+
